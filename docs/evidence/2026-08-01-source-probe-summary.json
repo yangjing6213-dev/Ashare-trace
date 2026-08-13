@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-08-01T13:37:05.165242+08:00",
+  "timezone": "Asia/Shanghai",
+  "purpose": "Sanitized design-time readiness evidence; not a vendor payload or release acceptance result",
+  "secret_material_included": false,
+  "tushare": {
+    "endpoint": "https://api.tushare.pro",
+    "transport": {
+      "https": true,
+      "proxy_disabled": true,
+      "redirects_disabled": true,
+      "final_host_verified": true,
+      "content_type": "application/json"
+    },
+    "instrument": "600519.SH",
+    "probes": [
+      {
+        "api_name": "stock_basic",
+        "application_code": 0,
+        "fields_valid": true,
+        "items_valid": true,
+        "row_count": 1,
+        "identity_match": true,
+        "first_row_sha256": "2468a4bcdd541c0af93a097186c318d6922def358e5ba3eb62688cc564ff4cc9"
+      },
+      {
+        "api_name": "daily",
+        "application_code": 0,
+        "fields_valid": true,
+        "items_valid": true,
+        "row_count": 1,
+        "identity_match": true,
+        "effective_date": "2025-07-31",
+        "first_row_sha256": "e20137335af26b39687b6b7ef7dda9f03c659c63225bce337d2e301014be60a7",
+        "ohlc_order_valid": true,
+        "change_recalculation_delta": "0.0",
+        "percentage_recalculation_delta": "-0.000012"
+      },
+      {
+        "api_name": "income",
+        "application_code": 0,
+        "fields_valid": true,
+        "items_valid": true,
+        "row_count": 1,
+        "identity_match": true,
+        "effective_period": "2024-12-31",
+        "first_row_sha256": "1a1fd544093d27a3e2b64176061bce7770540da581bfc84e3580b502e5973fd8",
+        "report_version_fields_present": true
+      },
+      {
+        "api_name": "moneyflow",
+        "application_code": 0,
+        "fields_valid": true,
+        "items_valid": true,
+        "row_count": 1,
+        "identity_match": true,
+        "effective_date": "2025-07-31",
+        "first_row_sha256": "4f064c7c94e2b98db84de5b25cef9bba6793387e550fee7a2faaf5dc85a3517d",
+        "classification": "provider_derived_non_authoritative"
+      }
+    ]
+  },
+  "exchange_audit": {
+    "status": "summary_only_not_release_evidence",
+    "observed_date": "2026-08-01",
+    "sse": {
+      "metadata_endpoint": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do",
+      "sample": "600519.SH",
+      "real_metadata_observed": true,
+      "pdf_mime_and_magic_observed_after_browser_challenge": true
+    },
+    "szse": {
+      "metadata_endpoint": "https://www.szse.cn/api/disc/announcement/annList",
+      "sample": "000858.SZ",
+      "real_metadata_observed": true,
+      "pdf_mime_and_magic_observed": true
+    },
+    "bse": {
+      "metadata_endpoint": "https://www.bse.cn/disclosureInfoController/companyAnnouncement.do",
+      "sample": "920670.BJ",
+      "real_metadata_observed": true,
+      "pdf_mime_and_magic_observed": true,
+      "code_migration_observed": true
+    },
+    "limitations": [
+      "No raw exchange response or attachment hash is stored in this design-time summary.",
+      "Release acceptance requires a fresh manifest from the production adapters.",
+      "Long-term rate limits, WAF cookie lifetime, and source stability were not established."
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+flowchart LR
+    A["A-share code + exchange"] --> B["Source adapters"]
+    B --> C["Evidence contract"]
+    C --> D["data-snapshot-v1"]
+    D --> E["Three validation rounds"]
+    E --> F["Six-role coordinator"]
+    F --> G["Risk veto"]
+    G --> H["orchestration-v1"]
+    H --> I["Safe HTML / JSON report"]
+    D --> J["Optional MiroFish sidecar"]
+    J --> K["synthesized_scenario only"]
+    G -. "critical gap" .-> L["insufficient_data"]
+
+    classDef source fill:#edf4f3,stroke:#2f9c95,color:#16252d;
+    classDef contract fill:#f7f3ea,stroke:#d4a15a,color:#16252d;
+    classDef control fill:#fbe9e5,stroke:#d65a45,color:#16252d;
+    class A,B source;
+    class C,D,E,F,H,I,J,K contract;
+    class G,L control;

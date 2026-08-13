@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "instrument": {
+    "code": "600000.SH",
+    "name": "Test A-Share Company",
+    "market": "A_SHARE",
+    "exchange": "SH"
+  },
+  "as_of": "2026-07-24T15:00:00+08:00",
+  "market_status": "closed",
+  "verification": {
+    "method": "Independent test-provider comparison",
+    "verified_by": "fixture-reviewer",
+    "verified_at": "2026-07-24T16:00:00+08:00",
+    "not_independently_verified": false
+  },
+  "trading_context": {
+    "trade_date": "2026-07-24",
+    "suspended": false,
+    "corporate_actions_status": "clear"
+  },
+  "sources": [
+    {
+      "id": "quote_a",
+      "provider": "Test Provider A",
+      "url": "https://provider-a.example/quote/600000.SH",
+      "retrieved_at": "2026-07-24T15:05:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "CNY/share",
+      "independent_group": "test-provider-a"
+    },
+    {
+      "id": "quote_b",
+      "provider": "Test Provider B",
+      "url": "https://provider-b.example/quote/600000.SH",
+      "retrieved_at": "2026-07-24T15:06:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "CNY/share",
+      "independent_group": "test-provider-b"
+    },
+    {
+      "id": "filing_shares",
+      "provider": "Test Filing Provider",
+      "url": "https://filing-provider.example/filing/600000.SH",
+      "retrieved_at": "2026-07-24T15:10:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "shares",
+      "independent_group": "test-filing-provider",
+      "reported_value": 100.0,
+      "reported_period": "2026-07-24"
+    }
+  ],
+  "price_checks": [
+    {
+      "source_id": "quote_a",
+      "instrument_name": "Test A-Share Company",
+      "price": 10.0,
+      "previous_close": 9.9,
+      "trade_date": "2026-07-24"
+    },
+    {
+      "source_id": "quote_b",
+      "instrument_name": "Test A-Share Company",
+      "price": 10.0,
+      "previous_close": 9.9,
+      "trade_date": "2026-07-24"
+    }
+  ],
+  "validation_rounds": [
+    {
+      "id": "provenance_freshness",
+      "status": "pass",
+      "evidence": ["quote_a", "quote_b"]
+    },
+    {
+      "id": "cross_source_consistency",
+      "status": "pass",
+      "evidence": ["quote_a", "quote_b"]
+    },
+    {
+      "id": "risk_calculation_review",
+      "status": "pass",
+      "evidence": [
+        "market_cap_demo",
+        "risk.horizon",
+        "risk.loss_tolerance",
+        "risk.key_risks",
+        "risk.invalidators",
+        "risk.adverse_scenario"
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "id": "market_cap_demo",
+      "operation": "multiply",
+      "operands": [
+        {
+          "name": "price",
+          "value": 10.0,
+          "unit": "CNY/share",
+          "source_ids": ["quote_a"],
+          "source_field": "price"
+        },
+        {
+          "name": "shares_outstanding",
+          "value": 100.0,
+          "unit": "shares",
+          "source_ids": ["filing_shares"],
+          "source_field": "reported_value"
+        }
+      ],
+      "expected": 1000.0,
+      "unit": "CNY",
+      "tolerance": 0.0,
+      "period": "2026-07-24",
+      "adjustment": "unadjusted"
+    }
+  ],
+  "risk": {
+    "horizon": "6-12 months",
+    "loss_tolerance": "10%",
+    "key_risks": [
+      "Test demand may weaken",
+      "Test costs may rise",
+      "Test policy may change"
+    ],
+    "invalidators": ["Test evidence becomes inconsistent"],
+    "adverse_scenario": "Research value falls by at least 15% in the bounded test scenario"
+  },
+  "conclusion": {
+    "status": "verified",
+    "confidence": "medium",
+    "summary": "Fixture-only evidence passes the deterministic contract.",
+    "confidence_reason": "Two independent example sources agree within tolerance."
+  },
+  "execution": {
+    "mode": "research_only",
+    "broker_connected": false,
+    "order_submission": false
+  },
+  "assumptions": ["Example values are synthetic test inputs"],
+  "known_gaps": [],
+  "scenario_questions": ["How would a bounded demand shock propagate?"],
+  "opinions": ["This fixture is suitable only for contract tests"]
+}

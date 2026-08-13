@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ashare-ai-agent.example/schemas/orchestration-v1.json",
+  "title": "A-share deterministic research orchestration envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "instrument",
+    "as_of",
+    "timezone",
+    "market_status",
+    "input_hash",
+    "role_results",
+    "risk_veto",
+    "final",
+    "base_analysis",
+    "execution"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"$ref": "#/$defs/hash"},
+    "instrument": {"$ref": "#/$defs/instrument"},
+    "as_of": {
+      "oneOf": [
+        {"type": "string", "minLength": 1, "maxLength": 64},
+        {"type": "null"}
+      ]
+    },
+    "timezone": {"const": "Asia/Shanghai"},
+    "market_status": {
+      "enum": ["open", "closed", "call_auction", "suspended", "unknown"]
+    },
+    "input_hash": {"$ref": "#/$defs/hash"},
+    "evidence_hash": {"$ref": "#/$defs/hash"},
+    "snapshot_hash": {"$ref": "#/$defs/hash"},
+    "role_results": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/role_result"}
+    },
+    "risk_veto": {"$ref": "#/$defs/risk_veto"},
+    "final": {"$ref": "#/$defs/final"},
+    "base_analysis": {"$ref": "#/$defs/base_analysis"},
+    "execution": {"$ref": "#/$defs/execution"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["risk_veto"],
+        "properties": {
+          "risk_veto": {
+            "required": ["veto"],
+            "properties": {"veto": {"const": true}}
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "final": {
+            "properties": {
+              "status": {"const": "insufficient_data"},
+              "directional_allowed": {"const": false}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["base_analysis"],
+        "properties": {
+          "base_analysis": {
+            "required": ["status"],
+            "properties": {"status": {"const": "validated"}}
+          }
+        }
+      },
+      "then": {"required": ["evidence_hash"]},
+      "else": {
+        "if": {"required": ["snapshot_hash"]},
+        "then": {"required": ["evidence_hash"]},
+        "else": {"not": {"required": ["evidence_hash"]}}
+      }
+    }
+  ],
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": ".*\\S.*"
+    },
+    "bounded_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": ".*\\S.*"
+    },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolved", "code", "name", "market", "exchange"],
+      "properties": {
+        "resolved": {"type": "boolean"},
+        "code": {
+          "oneOf": [
+            {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"},
+            {"type": "null"}
+          ]
+        },
+        "name": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": ".*\\S.*"
+            },
+            {"type": "null"}
+          ]
+        },
+        "market": {
+          "oneOf": [{"const": "A_SHARE"}, {"type": "null"}]
+        },
+        "exchange": {
+          "oneOf": [{"enum": ["SH", "SZ", "BJ"]}, {"type": "null"}]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"resolved": {"const": true}}},
+          "then": {
+            "properties": {
+              "code": {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"},
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": ".*\\S.*"
+              },
+              "market": {"const": "A_SHARE"},
+              "exchange": {"enum": ["SH", "SZ", "BJ"]}
+            }
+          },
+          "else": {
+            "properties": {
+              "code": {"type": "null"},
+              "name": {"type": "null"},
+              "market": {"type": "null"},
+              "exchange": {"type": "null"}
+            }
+          }
+        }
+      ]
+    },
+    "role_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "message", "recovery_step"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "severity": {"enum": ["critical", "warning"]},
+        "message": {"$ref": "#/$defs/bounded_text"},
+        "recovery_step": {"$ref": "#/$defs/bounded_text"}
+      }
+    },
+    "identifier_array": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "role_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "status",
+        "input_hash",
+        "output_hash",
+        "source_ids",
+        "calculation_ids",
+        "issues"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "data_verifier",
+            "fundamentals_valuation",
+            "technical_capital_flow",
+            "news_policy",
+            "risk_auditor",
+            "core_adviser"
+          ]
+        },
+        "status": {"enum": ["pass", "warn", "fail", "insufficient_data"]},
+        "input_hash": {"$ref": "#/$defs/hash"},
+        "snapshot_hash": {"$ref": "#/$defs/hash"},
+        "output_hash": {"$ref": "#/$defs/hash"},
+        "source_ids": {"$ref": "#/$defs/identifier_array"},
+        "calculation_ids": {"$ref": "#/$defs/identifier_array"},
+        "issues": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/role_issue"}
+        }
+      }
+    },
+    "risk_veto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["veto", "issue_ids", "reason"],
+      "properties": {
+        "veto": {"type": "boolean"},
+        "issue_ids": {"$ref": "#/$defs/identifier_array"},
+        "reason": {"$ref": "#/$defs/bounded_text"}
+      }
+    },
+    "final": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "confidence",
+        "directional_allowed",
+        "summary",
+        "recovery_steps"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["verified", "verified_with_limits", "insufficient_data"]
+        },
+        "confidence": {"enum": ["high", "medium", "low", "insufficient"]},
+        "directional_allowed": {"type": "boolean"},
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": ".*\\S.*"
+        },
+        "recovery_steps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/bounded_text"}
+        }
+      }
+    },
+    "base_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "path"],
+      "properties": {
+        "code": {"$ref": "#/$defs/identifier"},
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\$"
+        }
+      }
+    },
+    "base_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "issues"],
+      "properties": {
+        "status": {"enum": ["validated", "rejected"]},
+        "issues": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/base_issue"}
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "broker_connected", "order_submission"],
+      "properties": {
+        "mode": {"const": "research_only"},
+        "broker_connected": {"const": false},
+        "order_submission": {"const": false}
+      }
+    }
+  }
+}

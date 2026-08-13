@@ -1,0 +1,7 @@
+interface:
+  display_name: "AShareTrace｜A股循证研究"
+  short_description: "用看得懂的语言研究 A 股，并生成可直接打开的 HTML 报告"
+  default_prompt: "Use $a-share-super-agent to research an A-share with sources, freshness, risks, data gaps, plain-language stock terms, and a browser-verified standalone HTML report."
+
+policy:
+  allow_implicit_invocation: true

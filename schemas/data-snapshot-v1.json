@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ashare-ai-agent.example/schemas/data-snapshot-v1.json",
+  "title": "A-share auditable data snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_hash",
+    "instrument",
+    "as_of",
+    "cutoff_at",
+    "timezone",
+    "market_status",
+    "collection_status",
+    "observations",
+    "coverage",
+    "conflicts",
+    "gaps",
+    "validation_rounds",
+    "execution"
+  ],
+  "properties": {
+    "schema_version": {"const": "data-snapshot-v1"},
+    "snapshot_hash": {"$ref": "#/$defs/hash"},
+    "instrument": {"$ref": "#/$defs/instrument"},
+    "as_of": {"$ref": "#/$defs/date"},
+    "cutoff_at": {"$ref": "#/$defs/timestamp"},
+    "timezone": {"const": "Asia/Shanghai"},
+    "market_status": {
+      "enum": ["open", "closed", "call_auction", "suspended", "unknown"]
+    },
+    "collection_status": {
+      "enum": ["complete", "partial", "insufficient_data"]
+    },
+    "observations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/observation"}
+    },
+    "coverage": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/coverage"}
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/conflict"}
+    },
+    "gaps": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/gap"}
+    },
+    "validation_rounds": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/validation_round"}
+    },
+    "execution": {"$ref": "#/$defs/execution"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": ".*\\S.*"
+    },
+    "bounded_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": ".*\\S.*"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T.+\\+08:00$"
+    },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "ticker", "name", "market", "exchange"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"},
+        "ticker": {"type": "string", "pattern": "^[0-9]{6}$"},
+        "name": {"$ref": "#/$defs/bounded_text"},
+        "market": {"const": "A_SHARE"},
+        "exchange": {"enum": ["SH", "SZ", "BJ"]}
+      }
+    },
+    "scalar": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "integer"},
+        {"type": "boolean"},
+        {"type": "null"}
+      ]
+    },
+    "value": {
+      "oneOf": [
+        {"$ref": "#/$defs/scalar"},
+        {"type": "array", "items": {"$ref": "#/$defs/scalar"}}
+      ]
+    },
+    "report_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ann_date",
+        "f_ann_date",
+        "end_date",
+        "report_type",
+        "comp_type",
+        "update_flag"
+      ],
+      "properties": {
+        "ann_date": {"$ref": "#/$defs/date"},
+        "f_ann_date": {"$ref": "#/$defs/date"},
+        "end_date": {"$ref": "#/$defs/date"},
+        "report_type": {"$ref": "#/$defs/identifier"},
+        "comp_type": {"$ref": "#/$defs/identifier"},
+        "update_flag": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "instrument_code",
+        "exchange",
+        "dataset_type",
+        "effective_at",
+        "retrieved_at",
+        "timezone",
+        "market_status",
+        "provider",
+        "source_url",
+        "endpoint",
+        "source_kind",
+        "source_status",
+        "raw_hash",
+        "currency",
+        "unit",
+        "value_units",
+        "adjustment_method",
+        "report_version",
+        "method_version",
+        "license_status",
+        "external_transmission_allowed",
+        "authorization_reference",
+        "known_gaps",
+        "evidence_class",
+        "values"
+      ],
+      "properties": {
+        "observation_id": {"$ref": "#/$defs/identifier"},
+        "instrument_code": {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"},
+        "exchange": {"enum": ["SH", "SZ", "BJ"]},
+        "dataset_type": {"$ref": "#/$defs/identifier"},
+        "effective_at": {"$ref": "#/$defs/timestamp"},
+        "retrieved_at": {"$ref": "#/$defs/timestamp"},
+        "timezone": {"const": "Asia/Shanghai"},
+        "market_status": {
+          "enum": ["open", "closed", "call_auction", "suspended", "unknown"]
+        },
+        "provider": {"$ref": "#/$defs/bounded_text"},
+        "source_url": {"type": "string", "pattern": "^https://"},
+        "endpoint": {"$ref": "#/$defs/identifier"},
+        "source_kind": {"$ref": "#/$defs/identifier"},
+        "source_status": {"enum": ["ok", "stale", "error", "unavailable", "partial"]},
+        "raw_hash": {"$ref": "#/$defs/hash"},
+        "currency": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "unit": {"$ref": "#/$defs/identifier"},
+        "value_units": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "adjustment_method": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "report_version": {
+          "oneOf": [{"$ref": "#/$defs/report_version"}, {"type": "null"}]
+        },
+        "method_version": {"$ref": "#/$defs/identifier"},
+        "license_status": {
+          "enum": [
+            "personal_noncommercial",
+            "commercial_authorized",
+            "review_required",
+            "prohibited"
+          ]
+        },
+        "external_transmission_allowed": {"type": "boolean"},
+        "authorization_reference": {
+          "oneOf": [{"$ref": "#/$defs/bounded_text"}, {"type": "null"}]
+        },
+        "known_gaps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "evidence_class": {
+          "enum": [
+            "first_party_reported",
+            "licensed_vendor_reported",
+            "public_secondary",
+            "provider_derived",
+            "calculated",
+            "synthesized_scenario"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/value"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "requested_start",
+        "requested_end",
+        "actual_start",
+        "actual_end",
+        "requested_code",
+        "returned_codes",
+        "row_count",
+        "page_count",
+        "file_count",
+        "source_reported_total",
+        "configured_limits",
+        "complete",
+        "reason",
+        "truncated"
+      ],
+      "properties": {
+        "dataset_id": {"$ref": "#/$defs/identifier"},
+        "requested_start": {"$ref": "#/$defs/date"},
+        "requested_end": {"$ref": "#/$defs/date"},
+        "actual_start": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "actual_end": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "requested_code": {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"},
+        "returned_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[0-9]{6}\\.(SH|SZ|BJ)$"}
+        },
+        "row_count": {"type": "integer", "minimum": 0},
+        "page_count": {"type": "integer", "minimum": 0},
+        "file_count": {"type": "integer", "minimum": 0},
+        "source_reported_total": {
+          "oneOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+        },
+        "configured_limits": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "complete": {"type": "boolean"},
+        "reason": {"oneOf": [{"$ref": "#/$defs/bounded_text"}, {"type": "null"}]},
+        "truncated": {"type": "boolean"}
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_id",
+        "conflict_type",
+        "severity",
+        "observation_ids",
+        "candidate_values",
+        "attempted_resolution",
+        "rationale",
+        "resolved"
+      ],
+      "properties": {
+        "conflict_id": {"$ref": "#/$defs/identifier"},
+        "conflict_type": {"$ref": "#/$defs/identifier"},
+        "severity": {"enum": ["critical", "warning"]},
+        "observation_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "candidate_values": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "attempted_resolution": {"$ref": "#/$defs/bounded_text"},
+        "rationale": {"$ref": "#/$defs/bounded_text"},
+        "resolved": {"type": "boolean"}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gap_id",
+        "dataset_type",
+        "code",
+        "critical",
+        "reason",
+        "recovery_step"
+      ],
+      "properties": {
+        "gap_id": {"$ref": "#/$defs/identifier"},
+        "dataset_type": {"$ref": "#/$defs/identifier"},
+        "code": {
+          "enum": [
+            "permission_denied",
+            "rate_limited",
+            "source_error",
+            "stale",
+            "truncated",
+            "identity_mismatch",
+            "unit_unknown",
+            "version_conflict",
+            "unavailable",
+            "not_disclosed",
+            "provider_model_only"
+          ]
+        },
+        "critical": {"type": "boolean"},
+        "reason": {"$ref": "#/$defs/bounded_text"},
+        "recovery_step": {"$ref": "#/$defs/bounded_text"}
+      }
+    },
+    "validation_round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "evidence"],
+      "properties": {
+        "id": {
+          "enum": [
+            "provenance_freshness",
+            "cross_source_consistency",
+            "risk_calculation_review"
+          ]
+        },
+        "status": {"enum": ["pass", "warn", "fail"]},
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "broker_connected", "order_submission"],
+      "properties": {
+        "mode": {"const": "research_only"},
+        "broker_connected": {"const": false},
+        "order_submission": {"const": false}
+      }
+    }
+  }
+}

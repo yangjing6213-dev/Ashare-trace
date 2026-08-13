@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "instrument": {
+    "code": "603266.SH",
+    "name": "天龙股份",
+    "market": "A_SHARE",
+    "exchange": "SH"
+  },
+  "as_of": "2026-07-24T15:00:00+08:00",
+  "market_status": "closed",
+  "verification": {
+    "method": "illustrative_fixture",
+    "verified_by": "固定示例生成器（非外部核验）",
+    "verified_at": "2026-07-24T16:00:00+08:00",
+    "not_independently_verified": true
+  },
+  "trading_context": {
+    "trade_date": "2026-07-24",
+    "suspended": false,
+    "corporate_actions_status": "clear"
+  },
+  "sources": [
+    {
+      "id": "illustrative_quote_a",
+      "provider": "固定示例行情源 A（非实时）",
+      "url": "https://quote-a.invalid/illustrative/603266.SH",
+      "retrieved_at": "2026-07-24T15:05:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "CNY/share",
+      "independent_group": "illustrative-provider-a"
+    },
+    {
+      "id": "illustrative_quote_b",
+      "provider": "固定示例行情源 B（非实时）",
+      "url": "https://quote-b.invalid/illustrative/603266.SH",
+      "retrieved_at": "2026-07-24T15:06:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "CNY/share",
+      "independent_group": "illustrative-provider-b"
+    },
+    {
+      "id": "illustrative_filing",
+      "provider": "固定示例公告源（非真实公告）",
+      "url": "https://filing.invalid/illustrative/603266.SH",
+      "retrieved_at": "2026-07-24T15:10:00+08:00",
+      "effective_at": "2026-07-24T15:00:00+08:00",
+      "status": "ok",
+      "adjustment": "unadjusted",
+      "currency": "CNY",
+      "unit": "shares",
+      "independent_group": "illustrative-filing-provider",
+      "reported_value": 401049327,
+      "reported_period": "2026-07-24"
+    }
+  ],
+  "price_checks": [
+    {
+      "source_id": "illustrative_quote_a",
+      "instrument_name": "天龙股份",
+      "price": 11.15,
+      "previous_close": 11.02,
+      "trade_date": "2026-07-24"
+    },
+    {
+      "source_id": "illustrative_quote_b",
+      "instrument_name": "天龙股份",
+      "price": 11.15,
+      "previous_close": 11.02,
+      "trade_date": "2026-07-24"
+    }
+  ],
+  "validation_rounds": [
+    {
+      "id": "provenance_freshness",
+      "status": "warn",
+      "evidence": ["illustrative_quote_a", "illustrative_quote_b", "illustrative_filing"]
+    },
+    {
+      "id": "cross_source_consistency",
+      "status": "pass",
+      "evidence": ["illustrative_quote_a", "illustrative_quote_b"]
+    },
+    {
+      "id": "risk_calculation_review",
+      "status": "pass",
+      "evidence": [
+        "illustrative_market_cap",
+        "risk.horizon",
+        "risk.loss_tolerance",
+        "risk.key_risks",
+        "risk.invalidators",
+        "risk.adverse_scenario"
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "id": "illustrative_market_cap",
+      "operation": "multiply",
+      "operands": [
+        {
+          "name": "illustrative_price",
+          "value": 11.15,
+          "unit": "CNY/share",
+          "source_ids": ["illustrative_quote_a"],
+          "source_field": "price"
+        },
+        {
+          "name": "illustrative_shares_outstanding",
+          "value": 401049327,
+          "unit": "shares",
+          "source_ids": ["illustrative_filing"],
+          "source_field": "reported_value"
+        }
+      ],
+      "expected": 4471699996.05,
+      "unit": "CNY",
+      "tolerance": 0,
+      "period": "2026-07-24",
+      "adjustment": "unadjusted"
+    }
+  ],
+  "risk": {
+    "horizon": "6-12 months",
+    "loss_tolerance": "10%",
+    "key_risks": [
+      "固定示例中的合成需求可能下降，不代表真实公司判断",
+      "固定示例中的合成成本可能上升，不代表实时财务信息",
+      "固定示例未核验真实政策、停复牌或公司行动变化"
+    ],
+    "invalidators": [
+      "任何真实行情、公告或财务数据与固定示例不一致时，本示例立即失效"
+    ],
+    "adverse_scenario": "仅作固定演示：合成研究值下降至少 15%，不是价格预测"
+  },
+  "conclusion": {
+    "status": "insufficient_data",
+    "confidence": "low",
+    "summary": "这是固定示例、非实时行情、非预测，不得交易使用。仅表示合成字段通过本地契约校验。",
+    "confidence_reason": "两个 .invalid 合成行情源数值一致，但从未访问或独立核验任何真实外部来源。"
+  },
+  "execution": {
+    "mode": "research_only",
+    "broker_connected": false,
+    "order_submission": false
+  },
+  "assumptions": [
+    "全部价格、股本、财务含义和来源均为固定合成演示值",
+    "本示例不是实时行情，不是投资建议，也不是未来价格预测"
+  ],
+  "known_gaps": [
+    "未连接真实行情或公告，未核验公司财务、停复牌和公司行动",
+    "固定示例不得交易使用，任何真实研究都必须重新取得并独立核验证据"
+  ],
+  "scenario_questions": [
+    "在不赋予概率且不形成交易指令的前提下，合成需求冲击可能如何传播？"
+  ],
+  "opinions": [
+    "此文件只适合离线 CLI 演示；固定示例、非实时行情、非预测、不得交易使用。"
+  ]
+}

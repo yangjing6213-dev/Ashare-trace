@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 650" role="img" aria-labelledby="title desc">
+  <title id="title">AShareTrace evidence-first research flow</title>
+  <desc id="desc">Source adapters feed a snapshot, validation rounds and six roles, then a risk veto gates the final report.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="m0 0 10 5-10 5z" fill="#5d6b72"/></marker>
+    <style>
+      .box{stroke-width:3;rx:18}.label{font:600 22px system-ui,sans-serif;fill:#16252d;text-anchor:middle}.small{font:400 16px system-ui,sans-serif;fill:#5d6b72;text-anchor:middle}.line{stroke:#5d6b72;stroke-width:3;marker-end:url(#arrow);fill:none}.dash{stroke:#d65a45;stroke-dasharray:10 9;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1500" height="650" fill="#f7f3ea"/>
+  <rect x="40" y="40" width="1420" height="570" rx="30" fill="#fffdf8" stroke="#ded7ca" stroke-width="2"/>
+  <rect class="box" x="80" y="170" width="210" height="110" fill="#edf4f3" stroke="#2f9c95"/>
+  <text class="label" x="185" y="215">Source adapters</text><text class="small" x="185" y="250">Tushare + exchanges</text>
+  <rect class="box" x="350" y="170" width="210" height="110" fill="#f7f3ea" stroke="#d4a15a"/>
+  <text class="label" x="455" y="215">Evidence contract</text><text class="small" x="455" y="250">provenance + freshness</text>
+  <rect class="box" x="620" y="170" width="210" height="110" fill="#f7f3ea" stroke="#d4a15a"/>
+  <text class="label" x="725" y="215">Data snapshot</text><text class="small" x="725" y="250">data-snapshot-v1</text>
+  <rect class="box" x="890" y="170" width="210" height="110" fill="#f7f3ea" stroke="#d4a15a"/>
+  <text class="label" x="995" y="215">Six roles</text><text class="small" x="995" y="250">three validation rounds</text>
+  <rect class="box" x="1160" y="170" width="240" height="110" fill="#fbe9e5" stroke="#d65a45"/>
+  <text class="label" x="1280" y="215">Risk veto</text><text class="small" x="1280" y="250">irreversible gate</text>
+  <path class="line" d="M290 225h55M560 225h55M830 225h55M1100 225h55"/>
+  <rect class="box" x="1030" y="410" width="230" height="100" fill="#f7f3ea" stroke="#d4a15a"/>
+  <text class="label" x="1145" y="452">Safe report</text><text class="small" x="1145" y="482">JSON + standalone HTML</text>
+  <path class="line" d="M1280 280v75l-135 55"/>
+  <rect class="box" x="700" y="410" width="230" height="100" fill="#fbe9e5" stroke="#d65a45"/>
+  <text class="label" x="815" y="452">insufficient_data</text><text class="small" x="815" y="482">when a critical gate fails</text>
+  <path class="dash" d="M1280 280v75l-465 55"/>
+  <rect class="box" x="300" y="410" width="230" height="100" fill="#edf4f3" stroke="#2f9c95"/>
+  <text class="label" x="415" y="452">Optional sidecar</text><text class="small" x="415" y="482">synthesized_scenario only</text>
+  <path class="line" d="M725 280v70l-310 60"/>
+  <text class="small" x="750" y="92">AShareTrace: evidence first, interpretation second</text>
+</svg>

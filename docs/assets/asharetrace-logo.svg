@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">AShareTrace legacy logo mark</title>
+  <desc id="desc">Legacy vector mark retained for backward-compatible asset links.</desc>
+  <rect width="512" height="512" rx="96" fill="#16252d"/>
+  <path d="M128 384 236 112h40l108 272h-50l-25-68H203l-25 68h-50Zm89-112h76l-38-105-38 105Z" fill="#f7f3ea"/>
+  <path d="M106 334h83m126 0h91" stroke="#d65a45" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="106" cy="334" r="17" fill="#2f9c95"/>
+  <circle cx="406" cy="334" r="17" fill="#d4a15a"/>
+  <path d="M106 334c35 0 46-31 72-31h101c25 0 37-31 72-31h55" fill="none" stroke="#2f9c95" stroke-width="8" stroke-linecap="round"/>
+</svg>

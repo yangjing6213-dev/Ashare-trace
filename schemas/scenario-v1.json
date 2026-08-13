@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ashare-ai-agent.example/schemas/scenario-v1.json",
+  "title": "A-share synthetic scenario output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "type",
+    "source_system",
+    "not_probability",
+    "research_only",
+    "mirofish_commit",
+    "evidence_hash",
+    "generated_at",
+    "task_ids",
+    "model",
+    "resource_limits",
+    "content",
+    "limitations",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "status": {"const": "completed"},
+    "type": {"const": "synthesized_scenario"},
+    "source_system": {"const": "mirofish"},
+    "not_probability": {"const": true},
+    "research_only": {"const": true},
+    "mirofish_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "evidence_hash": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "generated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?\\+08:00$"
+    },
+    "task_ids": {
+      "type": "object",
+      "propertyNames": {"minLength": 1},
+      "additionalProperties": {"type": "string"}
+    },
+    "model": {"$ref": "#/$defs/json_object"},
+    "resource_limits": {"$ref": "#/$defs/json_object"},
+    "content": {"$ref": "#/$defs/content"},
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"}
+    },
+    "audit": {"$ref": "#/$defs/audit"}
+  },
+  "$defs": {
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "markdown",
+        "supporting_mechanisms",
+        "opposing_mechanisms",
+        "observable_triggers",
+        "invalidation_conditions"
+      ],
+      "properties": {
+        "markdown": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"},
+        "supporting_mechanisms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"}
+        },
+        "opposing_mechanisms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"}
+        },
+        "observable_triggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"}
+        },
+        "invalidation_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"}
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_conclusion_status",
+        "base_confidence",
+        "source_truth_not_established",
+        "scenario_cannot_override_facts"
+      ],
+      "properties": {
+        "base_conclusion_status": {
+          "enum": ["verified", "verified_with_limits", "insufficient_data"]
+        },
+        "base_confidence": {"enum": ["high", "medium", "low", "insufficient"]},
+        "source_truth_not_established": {"const": true},
+        "scenario_cannot_override_facts": {"const": true}
+      }
+    },
+    "json_object": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/json_value"}
+    },
+    "json_value": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "number"},
+        {"type": "boolean"},
+        {"type": "null"},
+        {
+          "type": "array",
+          "items": {"$ref": "#/$defs/json_value"}
+        },
+        {"$ref": "#/$defs/json_object"}
+      ]
+    }
+  }
+}

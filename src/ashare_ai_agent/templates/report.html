@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A股研究报告 - {{ report.instrument.code }}</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #20242a; background: #edf1f5; }
+    body { margin: 0; }
+    main { box-sizing: border-box; max-width: 1080px; min-height: 100vh; margin: 0 auto; padding: 28px 24px 40px; background: #fff; }
+    header { padding: 8px 0 24px; border-bottom: 4px solid #1f6f43; }
+    section { padding: 24px 0; border-bottom: 1px solid #d9dee5; }
+    footer { padding-top: 24px; }
+    h1, h2, h3 { margin-top: 0; color: #17202a; letter-spacing: 0; }
+    h1 { margin-bottom: 10px; font-size: 2rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { margin-top: 20px; font-size: 1.05rem; }
+    p, li, dd, td, th { line-height: 1.65; }
+    dl { display: grid; grid-template-columns: minmax(130px, 190px) minmax(0, 1fr); gap: 8px 16px; }
+    dt { font-weight: 700; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
+    caption { padding: 0 0 10px; font-weight: 700; text-align: left; }
+    th, td { min-width: 112px; padding: 9px; border: 1px solid #d9dee5; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #f3f6f8; }
+    a { color: #1557a0; overflow-wrap: anywhere; }
+    .result { padding: 18px; border-left: 5px solid #1f6f43; background: #f0f8f3; }
+    .scenario { padding: 18px; border: 2px solid #9a6700; border-radius: 8px; background: #fff8d8; }
+    .unverified { padding: 18px; border: 2px solid #b42318; border-radius: 8px; background: #fff2f0; }
+    .scenario-content { white-space: pre-wrap; }
+    .missing { color: #8a3d12; font-weight: 700; }
+    .disclaimer { font-size: 0.92rem; color: #4b5563; }
+    @media (max-width: 640px) {
+      main { padding: 20px 16px 32px; }
+      h1 { font-size: 1.55rem; }
+      dl { grid-template-columns: 1fr; gap: 3px; }
+      dd { margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>{{ report.instrument.name | plain_language }}（{{ report.instrument.code }}）</h1>
+      <p>这份报告用股票研究常用词说明情况，并在专业词第一次出现时给出白话解释。</p>
+      <dl>
+        <dt>股票与交易所</dt><dd>{{ report.instrument.code }} / {{ presentation.instrument_exchange }} / {{ presentation.instrument_market }}</dd>
+        <dt>数据截止时间</dt><dd>{{ report.as_of }}（Asia/Shanghai）</dd>
+        <dt>市场状态</dt><dd>{{ presentation.market_status }}</dd>
+      </dl>
+    </header>
+
+    {% if report.verification.not_independently_verified %}
+    <section class="unverified">
+      <h2>资料尚未完成独立核对</h2>
+      <p>这些内容只能用来了解研究方法，不能当作当前市场事实，也不能据此作出买卖决定。</p>
+    </section>
+    {% endif %}
+
+    <section class="result">
+      <h2>研究结论</h2>
+      <dl>
+        <dt>资料状态</dt><dd>{{ presentation.conclusion_status }}</dd>
+        <dt>结论把握</dt><dd>{{ presentation.confidence }}</dd>
+        <dt>一句话结论</dt><dd>{{ report.conclusion.summary | plain_language }}</dd>
+        <dt>为什么这样判断</dt><dd>{{ report.conclusion.confidence_reason | default('未提供', true) | plain_language }}</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>三轮资料核对</h2>
+      <table>
+        <caption>每轮核对是否通过，以及使用了多少项资料</caption>
+        <thead><tr><th scope="col">核对内容</th><th scope="col">结果</th><th scope="col">资料数量</th></tr></thead>
+        <tbody>
+        {% for round in presentation.rounds %}
+          <tr><td>{{ round.name }}</td><td>{{ round.status }}</td><td>已查看 {{ round.evidence_count }} 项</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>数据来源</h2>
+      <p><strong>数据新鲜度（数据距离本报告时间有多久）</strong>会单独列出，避免把旧资料误当成最新资料。</p>
+      <table>
+        <caption>来源网址、数据时间、抓取时间和新鲜度</caption>
+        <thead><tr><th scope="col">来源</th><th scope="col">状态</th><th scope="col">数据时间</th><th scope="col">抓取时间</th><th scope="col">新鲜度</th><th scope="col">单位</th><th scope="col">网址</th></tr></thead>
+        <tbody>
+        {% for source in presentation.sources %}
+          <tr>
+            <td>{{ source.provider | plain_language }}</td><td>{{ source.status }}</td><td>{{ source.effective_at }}</td><td>{{ source.retrieved_at }}</td><td>{{ source.freshness }}</td><td>{{ source.unit }}</td>
+            <td><a href="{{ source.url }}" rel="noopener noreferrer">打开原始来源</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>上涨与下跌的两面情况</h2>
+      <h3>看涨因素（可能支持股价上涨的情况）</h3>
+      <p class="missing">当前结构化资料没有单独列出，不能理解为没有利好因素。</p>
+      <h3>看跌因素（可能导致股价下跌的情况）</h3>
+      <p class="missing">当前结构化资料没有单独列出，不能理解为没有利空因素。</p>
+      <h3>估值（判断当前股价相对公司盈利和资产是偏高还是偏低）</h3>
+      <p class="missing">当前结构化资料没有提供可核对的估值结果，因此不判断高估或低估。</p>
+    </section>
+
+    <section>
+      <h2>主要风险</h2>
+      <ul>{% for risk in report.risk.key_risks %}<li>{{ risk | plain_language }}</li>{% endfor %}</ul>
+      <h3>不利情况</h3>
+      <p>{{ report.risk.adverse_scenario | plain_language }}</p>
+      <h3>什么情况会推翻当前判断</h3>
+      <ul>{% for invalidator in report.risk.invalidators %}<li>{{ invalidator | plain_language }}</li>{% endfor %}</ul>
+    </section>
+
+    <section>
+      <h2>本报告使用的前提</h2>
+      {% if report.assumptions %}
+      <ul>{% for assumption in report.assumptions %}<li>{{ assumption | plain_language }}</li>{% endfor %}</ul>
+      {% else %}
+      <p>没有列出额外前提。</p>
+      {% endif %}
+      <h3>尚未解决的数据缺口</h3>
+      {% if report.known_gaps %}
+      <ul>{% for gap in report.known_gaps %}<li>{{ gap | plain_language }}</li>{% endfor %}</ul>
+      {% else %}
+      <p class="missing">目前没有列出数据缺口；这不等于所有资料都完整。</p>
+      {% endif %}
+    </section>
+
+    {% if scenario %}
+    <section class="scenario">
+      <h2>补充情景</h2>
+      <p><strong>这是用于帮助理解风险的假设情况，不代表发生概率。</strong></p>
+      <p class="scenario-content">{{ scenario.content.markdown | plain_language }}</p>
+      <p class="disclaimer">这部分不会改变上面的基础研究结论。</p>
+    </section>
+    {% endif %}
+
+    <footer>
+      <p><strong>仅用于研究，不会连接券商或提交订单。</strong></p>
+      <p class="disclaimer">报告只整理已经通过当前资料核对的内容。仍有缺口的地方会明确写出，不会猜测或补成确定事实。</p>
+    </footer>
+  </main>
+</body>
+</html>

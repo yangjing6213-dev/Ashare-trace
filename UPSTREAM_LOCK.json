@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {
+      "name": "TradingAgents",
+      "url": "https://github.com/TauricResearch/TradingAgents.git",
+      "commit": "a33fd4c0f134485a43553a2c23a63cb14adbd88f",
+      "license": "Apache-2.0",
+      "use": "Role orchestration, debate structure, structured outputs, and regression patterns.",
+      "boundary": "Adapt for A-shares and never treat simulated consensus as evidence."
+    },
+    {
+      "name": "daily_stock_analysis",
+      "url": "https://github.com/ZhuLinsen/daily_stock_analysis.git",
+      "commit": "e1e042096d31cb741929347d984186c70df89605",
+      "license": "MIT",
+      "use": "Chinese-market data-routing, reporting, calendar, and operational patterns.",
+      "boundary": "Keep services private, isolate secrets, and independently verify providers and freshness."
+    },
+    {
+      "name": "a-stock-data",
+      "url": "https://github.com/simonlin1212/a-stock-data.git",
+      "commit": "de6ee598db76f9414c55659775ad105eefee7776",
+      "license": "Apache-2.0",
+      "use": "A-share endpoint discovery and field-mapping knowledge.",
+      "boundary": "Do not reuse plaintext HTTP, disabled TLS, exception-to-empty patterns, or universal valuation anchors."
+    },
+    {
+      "name": "UZI-Skill",
+      "url": "https://github.com/wbh604/UZI-Skill.git",
+      "commit": "fce996c33e70eddce8e375f53cd252b549eb3d7c",
+      "license": "MIT",
+      "use": "A-share research workflow, valuation/report components, LHB/trap checks, and mechanical review gates.",
+      "boundary": "Keep publication, browser login, automatic installers, and broad output paths disabled unless separately approved."
+    },
+    {
+      "name": "MiroFish",
+      "url": "https://github.com/666ghj/MiroFish.git",
+      "commit": "60757b3c825d577a1d7a86ab1ba6d5c21f51c261",
+      "license": "AGPL-3.0",
+      "use": "Optional synthesized_scenario generation after independent base-evidence validation.",
+      "boundary": "Run as a separately installed process sidecar; do not vendor, copy, or import AGPL code into the MIT adapter."
+    }
+  ],
+  "data_terms": "Repository licenses are separate from third-party market-data, news, filing, LLM, Zep, and provider terms; users must review those terms independently."
+}
