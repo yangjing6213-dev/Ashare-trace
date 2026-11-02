@@ -70,6 +70,76 @@ Start-Process (Resolve-Path .ashare-agent/example-report.html)
 
 如果浏览器打开本地报告，说明示例流程生成了 HTML 文件。POSIX 系统激活虚拟环境的命令见 [项目 README 英文版](README.en.md)。
 
+以下离线命令还可以生成场景种子和模拟运行目录；不调用 MiroFish、LLM 或 Zep：
+
+```powershell
+ashare-agent seed examples/603266.SH/analysis.json --output .ashare-agent/603266-seed.md --json
+ashare-agent mirofish run examples/603266.SH/analysis.json --output-dir .ashare-agent/run --json
+```
+
+<details>
+<summary>维护者：构建、独立安装与 Skill 校验</summary>
+
+仓库 CI 配置覆盖 Windows、Ubuntu 和 Python 3.11、3.12、3.13，先测试，再分别在仓库外的全新虚拟环境安装 wheel 和 sdist（clean-installs the wheel；clean-installs the sdist）。这描述检查流程，不代表当前所有检查已通过。
+
+PowerShell：
+
+```powershell
+python -m pip install -e ".[test,build]"
+python -m pytest -q
+python -m build
+$installRoot = Join-Path ([IO.Path]::GetTempPath()) ("ashare-agent-dist-" + [guid]::NewGuid().ToString("N"))
+$wheelEnv = Join-Path $installRoot "wheel"
+$sdistEnv = Join-Path $installRoot "sdist"
+python -m venv $wheelEnv
+$wheel = (Get-ChildItem dist\*.whl | Select-Object -First 1).FullName
+$wheelPython = Join-Path $wheelEnv "Scripts\python.exe"
+$wheelAgent = Join-Path $wheelEnv "Scripts\ashare-agent.exe"
+& $wheelPython -m pip install $wheel
+& $wheelAgent --help
+python -m venv $sdistEnv
+$sdist = (Get-ChildItem dist\*.tar.gz | Select-Object -First 1).FullName
+$sdistPython = Join-Path $sdistEnv "Scripts\python.exe"
+$sdistAgent = Join-Path $sdistEnv "Scripts\ashare-agent.exe"
+& $sdistPython -m pip install $sdist
+& $sdistAgent --help
+```
+
+POSIX Shell：
+
+```bash
+python -m pip install -e ".[test,build]"
+python -m pytest -q
+python -m build
+install_root="$(mktemp -d "${TMPDIR:-/tmp}/ashare-agent-dist.XXXXXX")"
+python -m venv "$install_root/wheel"
+"$install_root/wheel/bin/python" -m pip install "$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
+"$install_root/wheel/bin/ashare-agent" --help
+python -m venv "$install_root/sdist"
+"$install_root/sdist/bin/python" -m pip install "$(find dist -maxdepth 1 -name '*.tar.gz' -print -quit)"
+"$install_root/sdist/bin/ashare-agent" --help
+```
+
+若已安装 Codex 自带的 Skill Creator，可用 UTF-8 模式校验 Skill。PowerShell 会优先使用你设置的 Codex 目录，否则使用当前用户目录：
+
+```powershell
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE ".codex" }
+python -X utf8 "$codexHome\skills\.system\skill-creator\scripts\quick_validate.py" skills/a-share-super-agent
+```
+
+POSIX Shell：
+
+```bash
+if [ -n "${CODEX_HOME:-}" ]; then
+  validator="$CODEX_HOME/skills/.system/skill-creator/scripts/quick_validate.py"
+else
+  validator="$HOME/.codex/skills/.system/skill-creator/scripts/quick_validate.py"
+fi
+python -X utf8 "$validator" skills/a-share-super-agent
+```
+
+</details>
+
 ## 七、如何使用？
 
 研究真实标的前，明确股票代码及交易所、数据截止时间和希望回答的问题。如果使用 Codex，可调用仓库内的 Skill，并提供自己的研究范围：
@@ -86,11 +156,67 @@ $a-share-super-agent
 
 如果使用 Codex，可以调用 <code>$a-share-super-agent</code>，提供股票代码、交易所、截止时间、问题和输出要求。调用方式见仓库 Skill 文档。
 
+### 使用可追溯的数据快照
+
+确认数据源可用性与许可后，再采集真实数据。Tushare 凭据只通过私有进程环境变量 `TUSHARE_TOKEN` 提供，不写进命令参数、提示词、输出文件或仓库。
+
+```powershell
+ashare-agent source-check --json
+ashare-agent collect 603266.SH --output snapshot.json --json
+ashare-agent research snapshot.json --output orchestration.json --json
+```
+
+采集输出遵循 `data-snapshot-v1`，保留 `raw_hash -> snapshot_hash -> input_hash -> evidence_hash` 的证据链；六个研究角色使用同一快照。研究命令输出 `orchestration-v1`，即使证据不足也保留记录。缺少必需角色、关键核验失败或风险否决时，结果维持 `insufficient_data`，退出码为 3；它不是一份完整的基本面或新闻数据产品。
+
+数据许可必须单独核查：Tushare 默认标记 `personal_noncommercial`；公开行情或交易所资料标记 `review_required`；资金流字段为 `provider_derived`，不代表权威逐笔资金流。默认不允许将这些资料直接转发给外部服务。
+
+<details>
+<summary>可选：连接 MiroFish 场景推演服务</summary>
+
+基础报告不需要 MiroFish。此扩展是独立的 AGPL-3.0 服务，不包含在本仓库的 MIT 源码中；安装与启动按 [MiroFish 配置说明](docs/mirofish-setup.md) 执行。CLI 不会自动安装、配置或启动该服务。
+
+只在 MiroFish 仓库根目录的私有 `.env` 配置以下变量，示例值不是凭据：
+
+```dotenv
+FLASK_HOST=127.0.0.1
+FLASK_PORT=5001
+LLM_API_KEY=replace_me
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL_NAME=gpt-4o-mini
+ZEP_API_KEY=replace_me
+```
+
+根据所选服务取得密钥，例如 [OpenAI API 密钥入口](https://platform.openai.com/api-keys) 与 [Zep 控制台](https://app.getzep.com/)。使用前核对费用、许可和将要离开本机的数据。以下健康检查仅适用于已启动的本机服务；未显式启用执行的 `run` 默认是离线 dry run：
+
+```powershell
+ashare-agent mirofish health --base-url http://127.0.0.1:5001 --config-file ..\MiroFish\.env --json
+ashare-agent mirofish run analysis.json --output-dir .ashare-agent/run --json
+ashare-agent mirofish validate-resume --help
+ashare-agent mirofish validate-resume analysis.json .ashare-agent/run/run-manifest.json --json
+```
+
+这里的 `analysis.json` 应替换为已核验的基础研究文件。`validate-resume` 只做离线、只读的恢复清单核验，不证明外部资源归属，也不授予执行权限。场景推演位于冻结基础分析的下游，不能覆盖原始证据或解除风险否决；实际联网执行、资料外传与付费调用须按配置说明确认。
+
+</details>
+
 ## 八、项目工作流程
 
 明确股票身份与研究问题 → 设定数据截止时间和新鲜度要求 → 获取或导入资料 → 核验来源与证据 → 生成 JSON 记录和 HTML 报告 → 人工检查结论、风险与缺口。
 
 项目负责整理证据和生成报告；数据源可用性、输入质量和最终判断需要你检查。只有在来源和数据质量允许时才应得出研究结论。
+
+### 报告交付约定
+
+每次 A 股分析都必须生成独立 HTML 报告（Every A-share analysis ends with a standalone HTML report），包括资料不足的情况。使用 Skill 的 AI Agent 或维护者还需在浏览器中检查桌面端和手机端显示；这是一项交付检查，不是 CLI 自动完成的能力。HTML 使用普通语言解释术语、来源和缺口，JSON 保留内部状态码。
+
+周度蜡烛图（weekly candlestick）应覆盖最近五个已完成交易日，并附 MA5、MA10 和成交量。情景窗口为 20 个已完成交易日、6 至 12 个月；证据加权情景比例不是经过校准的预测概率。
+
+### 官方材料与证据边界
+
+- **财报核验 `official_filing_extraction`**：将一份确切的上交所、深交所或北交所官方年报与一个确切版本的 Tushare 利润表核对七个字段（seven fields）。交接记录股票代码（code）、交易所（exchange）、财年期间（fiscal period）、原始单位、来源链接（source URL）、截止时间（cut-off）、获取时间与新鲜度（freshness）。报告、表格、单位或版本不明确，或存在不一致时，保留 `insufficient_data` 和不可逆风险否决（risk veto），研究始终为 `research_only`。
+- **公告事件 `official_announcement_event`**：确定性分类交易所公告标题与元数据，范围是 `title_metadata_only`，不是正文解读、情绪分析、政策结论或价格影响预测。记录 code、exchange、cut-off、freshness。即使标题分类完成，也不能自动清除公司行动状态、risk veto 或 `insufficient_data`；第一方政策证据缺口仍需保留。
+
+字段与失败处理详见 [数据来源](docs/data-sources.md)、[接口约定](docs/api-contract.md) 和 [架构说明](docs/architecture.md)。
 
 ## 九、项目目录结构
 
@@ -114,9 +240,19 @@ $a-share-super-agent
 
 源代码采用 [MIT License](LICENSE)。
 
+### 当前能力边界
+
+本项目不是完整股票顾问（not a complete stock adviser）、不是预测系统（not a forecasting system）、不是权威资金流来源（not an authoritative capital-flow source）、不是商业数据服务（not a commercial data service）、不是下单执行产品（not an order execution product）。这些限制也适用于使用 Skill 得到的报告。
+
+隐私方面，基础离线流程不上传数据；启用可选外部服务前需要检查资料许可、费用与传输范围。令牌、原始供应商数据、官方 PDF 和运行产物不应提交。详见 [安全与隐私](docs/security.md)。
+
+故障排查：命令找不到时检查虚拟环境是否激活；示例验证失败时先保留原始文件并查看 CLI 错误；外部服务不可达时先检查本机监听地址和配置，不跳过证据验证。资料不足不是可忽略的报错，不要用零值或推演结果填平缺口。
+
 ## 十一、版本说明
 
 当前 README 未在此处列出可核实的发布版本号。请以仓库发布记录和实际代码为准；示例日期或 README 更新时间不代表软件版本。
+
+贡献前请运行测试与构建，保留离线示例、许可证边界和不可逆风险否决。路线图中的后续数据适配与覆盖扩展不能视为已实现功能；具体范围以代码、测试和 [架构说明](docs/architecture.md) 为准。
 
 ## 十二、相关项目
 
